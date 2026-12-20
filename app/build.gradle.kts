@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.wcbul.krtpmx"
     minSdk = 24
     targetSdk = 37
-    versionCode = 551
-    versionName = "551.0"
+    versionCode = 554
+    versionName = "554.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

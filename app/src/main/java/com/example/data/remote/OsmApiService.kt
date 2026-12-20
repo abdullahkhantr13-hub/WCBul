@@ -210,6 +210,8 @@ object OsmNetworkClient {
             okHttpClient.newCall(closeReq).execute().close()
 
             Result.success("$changesetId (node/$nodeId)")
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }

@@ -616,9 +616,15 @@ object ToiletIntentHelper {
         val label = Uri.encode(place.name)
         val geoUri = Uri.parse("geo:${place.latitude},${place.longitude}?q=${place.latitude},${place.longitude}($label)")
         val intent = Intent(Intent.ACTION_VIEW, geoUri)
-        if (intent.resolveActivity(context.packageManager) != null) {
-            context.startActivity(intent)
-        } else {
+        val launchedGeo = try {
+            if (intent.resolveActivity(context.packageManager) != null) {
+                context.startActivity(intent)
+                true
+            } else false
+        } catch (_: Exception) {
+            false
+        }
+        if (!launchedGeo) {
             val webUri = Uri.parse(
                 "https://www.openstreetmap.org/directions?route=;${place.latitude},${place.longitude}"
             )
@@ -660,11 +666,19 @@ object ToiletIntentHelper {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, shareText)
         }
-        context.startActivity(Intent.createChooser(sendIntent, context.getString(R.string.action_share)))
+        try {
+            context.startActivity(Intent.createChooser(sendIntent, context.getString(R.string.action_share)))
+        } catch (_: Exception) {
+            Toast.makeText(
+                context,
+                context.getString(R.string.toast_no_map_app),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
     }
 
     fun copyCoordinates(context: Context, place: ToiletPlace) {
-        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
         clipboard.setPrimaryClip(ClipData.newPlainText("coords", place.formattedCoords))
         Toast.makeText(
             context,

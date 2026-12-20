@@ -83,22 +83,22 @@ fun formatCountTr(count: Int): String {
 private fun highContrastPrimaryButtonColors() = ButtonDefaults.buttonColors(
     containerColor = MaterialTheme.colorScheme.primary,
     contentColor = MaterialTheme.colorScheme.onPrimary,
-    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
+    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+    disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f)
 )
 
 @Composable
 private fun highContrastTonalButtonColors() = ButtonDefaults.filledTonalButtonColors(
     containerColor = MaterialTheme.colorScheme.secondaryContainer,
     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
+    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+    disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f)
 )
 
 @Composable
 private fun highContrastOutlinedButtonColors() = ButtonDefaults.outlinedButtonColors(
     contentColor = MaterialTheme.colorScheme.onSurface,
-    disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.58f)
+    disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
 )
 
 private fun activeOperationSummary(
@@ -141,6 +141,8 @@ private fun activeOperationSummary(
 @Composable
 fun OfflineDataHeroCard(
     cachedCount: Int,
+    provinceCount: Int = 0,
+    isSyncing: Boolean = false,
     bulkSyncProgress: BulkSyncProgress,
     remaining71Progress: BulkSyncProgress,
     offlineSaveState: OfflineExportState,
@@ -154,9 +156,13 @@ fun OfflineDataHeroCard(
     var showResetDialog by remember { mutableStateOf(false) }
 
     val isLiveScanRunning = remaining71Progress.isRunning || bulkSyncProgress.isRunning
-    val isLocalBusy = bundledImportProgress.isRunning || offlineSaveState.isRunning
-    val isAnyBusy = isLiveScanRunning || isLocalBusy
-    val isFullTurkeyReady = cachedCount >= 70_000
+    val isAnyBusy = isSyncing || isLiveScanRunning || bundledImportProgress.isRunning || offlineSaveState.isRunning
+    val resolvedProvinceCount = when {
+        provinceCount > 0 -> provinceCount
+        cachedCount >= 70_000 -> 81
+        else -> 0
+    }
+    val isFullTurkeyReady = resolvedProvinceCount >= 81 || cachedCount >= 70_000
 
     val activeSummary = activeOperationSummary(
         remaining71Progress = remaining71Progress,
@@ -177,9 +183,9 @@ fun OfflineDataHeroCard(
     }
 
     val statusLine = when {
-        isFullTurkeyReady -> "Türkiye genelinde ${formatCountTr(cachedCount)} nokta hazır • İnternetsiz çalışır"
-        cachedCount > 0 -> "${formatCountTr(cachedCount)} nokta cihazda hazır • İnternetsiz çalışır"
-        else -> "Çevrimdışı veriler henüz yüklenmedi"
+        isFullTurkeyReady -> "$resolvedProvinceCount İl Hazır • ${formatCountTr(cachedCount)} nokta cihazda kayıtlı (Çevrimdışı kullanıma hazır)"
+        cachedCount > 0 -> "${formatCountTr(cachedCount)} nokta cihazda kayıtlı (Çevrimdışı kullanıma hazır)"
+        else -> "81 il paketi ilk açılışta otomatik olarak yüklenir"
     }
 
     Card(
@@ -225,7 +231,7 @@ fun OfflineDataHeroCard(
                     }
                     Column {
                         Text(
-                            text = "Çevrimdışı Veriler",
+                            text = "Çevrimdışı Veri Durumu",
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
@@ -244,7 +250,7 @@ fun OfflineDataHeroCard(
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Text(
-                                    text = "Tüm Türkiye çevrimdışı olarak hazır",
+                                    text = "Tüm Türkiye çevrimdışı hazır",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.tertiary,
                                     maxLines = 1,
@@ -289,18 +295,20 @@ fun OfflineDataHeroCard(
                                 (remaining71Progress.completedRegions.toFloat() / remaining71Progress.totalRegions.toFloat())
                                     .coerceIn(0f, 1f)
                             } else null
+                            val pct = ratio?.let { (it * 100).toInt() } ?: 0
                             val region = remaining71Progress.currentRegion.takeIf { it.isNotBlank() }?.let { " • $it" }.orEmpty()
-                            ratio to "${remaining71Progress.completedRegions} / ${remaining71Progress.totalRegions} il$region"
+                            Triple(ratio, "Güncelleniyor... (%$pct)$region", "${remaining71Progress.completedRegions}/${remaining71Progress.totalRegions}")
                         }
                         bulkSyncProgress.isRunning -> {
                             val ratio = if (bulkSyncProgress.totalRegions > 0) {
                                 (bulkSyncProgress.completedRegions.toFloat() / bulkSyncProgress.totalRegions.toFloat())
                                     .coerceIn(0f, 1f)
                             } else null
+                            val pct = ratio?.let { (it * 100).toInt() } ?: 0
                             val region = bulkSyncProgress.currentRegion.takeIf { it.isNotBlank() }?.let { " • $it" }.orEmpty()
-                            ratio to "${bulkSyncProgress.completedRegions} / ${bulkSyncProgress.totalRegions} şehir$region"
+                            Triple(ratio, "Güncelleniyor... (%$pct)$region", "${bulkSyncProgress.completedRegions}/${bulkSyncProgress.totalRegions}")
                         }
-                        else -> null to (activeSummary ?: "İşlem sürüyor…")
+                        else -> Triple(null, activeSummary ?: "İşlem sürüyor…", null)
                     }
 
                     Row(
@@ -316,20 +324,21 @@ fun OfflineDataHeroCard(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f)
                         )
-                        val percent = progressTuple.first?.let { "%${(it * 100).toInt()}" }
-                        if (percent != null) {
+                        val rightLabel = progressTuple.third
+                        if (rightLabel != null) {
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = percent,
-                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                text = rightLabel,
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
                     Spacer(modifier = Modifier.height(8.dp))
-                    if (progressTuple.first != null) {
+                    val progressRatio = progressTuple.first
+                    if (progressRatio != null) {
                         LinearProgressIndicator(
-                            progress = { progressTuple.first!! },
+                            progress = { progressRatio },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(8.dp)
@@ -371,7 +380,7 @@ fun OfflineDataHeroCard(
                     Icon(Icons.Rounded.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "İptal Et / Durdur",
+                        text = "Durdur",
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,
@@ -397,9 +406,9 @@ fun OfflineDataHeroCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = when {
-                            bundledImportProgress.isRunning -> "Veriler Yükleniyor…"
-                            offlineSaveState.isRunning -> "Yedek Kaydediliyor…"
-                            cachedCount == 0 -> "Çevrimdışı İndir"
+                            bundledImportProgress.isRunning -> "Yükleniyor…"
+                            offlineSaveState.isRunning -> "Kaydediliyor…"
+                            cachedCount == 0 -> "81 İli Yükle"
                             else -> "Verileri Güncelle"
                         },
                         maxLines = 1,
@@ -467,7 +476,7 @@ fun OfflineDataHeroCard(
                     },
                     shape = RoundedCornerShape(10.dp)
                 ) {
-                    Text("Sıfırla", maxLines = 1)
+                    Text("Yeniden Yükle", maxLines = 1)
                 }
             },
             dismissButton = {
@@ -485,7 +494,10 @@ fun OfflineDataHeroCard(
  */
 @Composable
 fun AdvancedDataToolsAccordion(
+    expanded: Boolean,
+    onToggleExpanded: () -> Unit,
     cachedCount: Int,
+    isSyncing: Boolean = false,
     bulkSyncProgress: BulkSyncProgress,
     remaining71Progress: BulkSyncProgress,
     offlineSaveState: OfflineExportState,
@@ -502,7 +514,6 @@ fun AdvancedDataToolsAccordion(
     onImportBundledData: (resetExisting: Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var expanded by remember { mutableStateOf(false) }
     val chevronRotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
         animationSpec = tween(220),
@@ -515,7 +526,7 @@ fun AdvancedDataToolsAccordion(
         bundledImportProgress = bundledImportProgress,
         offlineSaveState = offlineSaveState
     )
-    val isAnyBusy = activeSummary != null
+    val isAnyBusy = isSyncing || activeSummary != null
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -531,7 +542,7 @@ fun AdvancedDataToolsAccordion(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
-                    .clickable { expanded = !expanded }
+                    .clickable { onToggleExpanded() }
                     .padding(horizontal = 16.dp, vertical = 14.dp)
                     .testTag("advanced_data_tools_toggle"),
                 verticalAlignment = Alignment.CenterVertically,
@@ -550,14 +561,14 @@ fun AdvancedDataToolsAccordion(
                     )
                     Column {
                         Text(
-                            text = "Gelişmiş Veri Araçları",
+                            text = "Gelişmiş Ayarlar",
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = activeSummary ?: "Yedekleme, yerel paket, canlı tarama ve katkı ayarları",
+                            text = activeSummary ?: "Canlı güncelleme, yedekleme, yerel paket ve katkı ayarları",
                             style = MaterialTheme.typography.bodySmall,
                             color = if (activeSummary != null) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -811,7 +822,7 @@ fun AdvancedDataToolsAccordion(
                                 ) {
                                     Icon(Icons.Rounded.Public, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("71 İl Tara", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                    Text("İl Bazlı Tara", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                 }
                             }
 
@@ -903,9 +914,15 @@ fun AdvancedDataToolsAccordion(
                                 onClick = onToggleTokenField,
                                 shape = RoundedCornerShape(10.dp),
                                 colors = highContrastOutlinedButtonColors(),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                                 modifier = Modifier.heightIn(min = 48.dp)
                             ) {
-                                Text(if (showTokenField) "Gizle" else "Ayarla", maxLines = 1)
+                                Text(
+                                    text = if (showTokenField) "Gizle" else "Ayarla",
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
                         }
                         AnimatedVisibility(visible = showTokenField) {

@@ -105,6 +105,8 @@ fun WcBulApp(viewModel: WcBulViewModel = viewModel()) {
     val remaining71Progress by viewModel.remaining71Progress.collectAsStateWithLifecycle()
     val offlineSaveState by viewModel.offlineSaveState.collectAsStateWithLifecycle()
     val bundledImportProgress by viewModel.bundledImportProgress.collectAsStateWithLifecycle()
+    val provinceCount by viewModel.provinceCount.collectAsStateWithLifecycle()
+    val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
     val osmFeedback by viewModel.osmFeedbackMessage.collectAsStateWithLifecycle()
     var currentTab by rememberSaveable { mutableStateOf(WcBulTab.MAP) }
 
@@ -275,6 +277,8 @@ fun WcBulApp(viewModel: WcBulViewModel = viewModel()) {
                             WcBulTab.ADMIN -> AdminPanelScreen(
                                 submissions = submissions,
                                 cachedCount = state.cachedCount,
+                                provinceCount = provinceCount,
+                                isSyncing = isSyncing,
                                 bulkSyncProgress = bulkSyncProgress,
                                 remaining71Progress = remaining71Progress,
                                 offlineSaveState = offlineSaveState,

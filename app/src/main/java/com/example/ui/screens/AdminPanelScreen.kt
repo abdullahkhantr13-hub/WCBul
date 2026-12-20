@@ -79,6 +79,8 @@ import java.util.Locale
 fun AdminPanelScreen(
     submissions: List<UserSubmission>,
     cachedCount: Int,
+    provinceCount: Int = 0,
+    isSyncing: Boolean = false,
     bulkSyncProgress: BulkSyncProgress,
     remaining71Progress: BulkSyncProgress,
     offlineSaveState: OfflineExportState,
@@ -101,6 +103,7 @@ fun AdminPanelScreen(
     var filterStatus by remember { mutableStateOf<SubmissionStatus?>(null) }
     var osmToken by remember { mutableStateOf("") }
     var showTokenField by remember { mutableStateOf(false) }
+    var advancedToolsExpanded by remember { mutableStateOf(false) }
 
     val visibleSubmissions = if (filterStatus == null) submissions
     else submissions.filter { it.status == filterStatus }
@@ -158,6 +161,8 @@ fun AdminPanelScreen(
             item {
                 OfflineDataHeroCard(
                     cachedCount = cachedCount,
+                    provinceCount = provinceCount,
+                    isSyncing = isSyncing,
                     bulkSyncProgress = bulkSyncProgress,
                     remaining71Progress = remaining71Progress,
                     offlineSaveState = offlineSaveState,
@@ -175,7 +180,10 @@ fun AdminPanelScreen(
             // Collapsible accordion (default closed) for technical/power-user controls
             item {
                 AdvancedDataToolsAccordion(
+                    expanded = advancedToolsExpanded,
+                    onToggleExpanded = { advancedToolsExpanded = !advancedToolsExpanded },
                     cachedCount = cachedCount,
+                    isSyncing = isSyncing,
                     bulkSyncProgress = bulkSyncProgress,
                     remaining71Progress = remaining71Progress,
                     offlineSaveState = offlineSaveState,
@@ -292,9 +300,10 @@ fun AdminPanelScreen(
                             if (osmToken.isBlank()) {
                                 Toast.makeText(
                                     context,
-                                    "Doğrudan yükleme için Gelişmiş Veri Araçları'ndan OSM Token gir veya iD Editörde aç.",
+                                    "Doğrudan yükleme için Gelişmiş Ayarlar'dan OSM Token gir veya iD Editörde aç.",
                                     Toast.LENGTH_LONG
                                 ).show()
+                                advancedToolsExpanded = true
                                 showTokenField = true
                             } else {
                                 onSendToOsm(sub, osmToken)
@@ -302,9 +311,13 @@ fun AdminPanelScreen(
                         },
                         onCopyXml = {
                             val xml = OsmChangesetXmlBuilder.buildNodeXml(sub, "NEW_CHANGESET")
-                            val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            cb.setPrimaryClip(ClipData.newPlainText("osm_xml", xml))
-                            Toast.makeText(context, "OSM Node XML kopyalandı", Toast.LENGTH_SHORT).show()
+                            val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                            if (cb != null) {
+                                cb.setPrimaryClip(ClipData.newPlainText("osm_xml", xml))
+                                Toast.makeText(context, "OSM Node XML kopyalandı", Toast.LENGTH_SHORT).show()
+                            } else {
+                                Toast.makeText(context, "Pano erişilemedi", Toast.LENGTH_SHORT).show()
+                            }
                         },
                         onOpenOsmEditor = {
                             try {

@@ -136,6 +136,27 @@ class WcBulViewModel(application: Application) : AndroidViewModel(application) {
     private val _bundledImportProgress = MutableStateFlow(BundledImportProgress())
     val bundledImportProgress: StateFlow<BundledImportProgress> = _bundledImportProgress.asStateFlow()
 
+    val provinceCount: StateFlow<Int> = repository.provinceCount
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 0
+        )
+
+    // Single source of truth preventing overlapping live scans, bundled imports, or offline exports
+    val isSyncing: StateFlow<Boolean> = combine(
+        _remaining71Progress,
+        _bulkSyncProgress,
+        _bundledImportProgress,
+        _offlineSaveState
+    ) { rem, bulk, imp, save ->
+        rem.isRunning || bulk.isRunning || imp.isRunning || save.isRunning
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = false
+    )
+
     val submissions: StateFlow<List<UserSubmission>> = repository.allSubmissions
         .stateIn(
             scope = viewModelScope,
@@ -902,6 +923,7 @@ class WcBulViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun clearOfflineCache() {
+        if (isSyncing.value) return
         viewModelScope.launch {
             repository.clearCache()
             lastFetchedLat = null

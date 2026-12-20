@@ -85,6 +85,8 @@ class ToiletRepository(
 
     val cachedCount: Flow<Int> = toiletDao.observeCachedCount()
 
+    val provinceCount: Flow<Int> = toiletDao.observeProvinceCount()
+
     val reviewSummaries: Flow<Map<String, ReviewSummary>> = reviewDao.observeAllSummaries()
         .map { rows -> rows.associate { it.osmId to it.toDomain() } }
 
@@ -149,6 +151,8 @@ class ToiletRepository(
                 FileOutputStream(dest).use { output -> input.copyTo(output) }
             }
             if (dest.exists() && dest.length() > 0L) Uri.fromFile(dest).toString() else null
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             sourceUri.toString()
         }

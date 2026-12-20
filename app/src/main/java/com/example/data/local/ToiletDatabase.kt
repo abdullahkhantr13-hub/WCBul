@@ -218,6 +218,9 @@ interface ToiletDao {
     @Query("SELECT COUNT(*) FROM cached_toilets")
     suspend fun getTotalCachedCount(): Int
 
+    @Query("SELECT COUNT(DISTINCT province) FROM cached_toilets WHERE province IS NOT NULL AND province != ''")
+    fun observeProvinceCount(): Flow<Int>
+
     @Query("SELECT * FROM cached_toilets WHERE osmId = :osmId LIMIT 1")
     suspend fun getById(osmId: String): ToiletEntity?
 
