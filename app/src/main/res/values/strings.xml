@@ -1,0 +1,112 @@
+<resources>
+    <string name="app_name">WCBul</string>
+    <string name="nav_explore">Harita</string>
+    <string name="nav_list">Liste</string>
+    <string name="nav_saved">Kayıtlılar</string>
+    <string name="nav_admin">Admin</string>
+    <string name="nav_settings">Ayarlar</string>
+
+    <string name="search_placeholder">Şehir, semt veya yer ara…</string>
+    <string name="my_location">Konumum</string>
+    <string name="refresh_area">Bu alanda ara</string>
+    <string name="location_permission_title">Yakınındaki tuvaletleri bul</string>
+    <string name="location_permission_desc">Konum izni verdiğinde çevrendeki en yakın, ücretsiz ve erişilebilir tuvaletleri anında haritada gösteririz.</string>
+    <string name="grant_location">Konumumu Kullan</string>
+    <string name="choose_city">Şehir Seç</string>
+
+    <string name="filter_all">Tümü</string>
+    <string name="filter_free">Ücretsiz</string>
+    <string name="filter_accessible">Engelli Erişimi</string>
+    <string name="filter_baby_change">Bebek Bakım</string>
+    <string name="filter_open_247">7/24 Açık</string>
+    <string name="filter_bidet">Taharet / Su</string>
+    <string name="filter_unisex">Unisex</string>
+    <string name="filter_title">Filtreler ve Yarıçap</string>
+    <string name="radius_label">Arama yarıçapı</string>
+    <string name="clear_filters">Temizle</string>
+    <string name="apply_filters">Uygula</string>
+
+    <string name="badge_free">Ücretsiz</string>
+    <string name="badge_paid">Ücretli</string>
+    <string name="badge_unknown_fee">Ücret belirsiz</string>
+    <string name="badge_accessible">Engelli Uygun</string>
+    <string name="badge_limited_accessible">Kısmi Erişim</string>
+    <string name="badge_baby_change">Bebek Bakım</string>
+    <string name="badge_247">7/24</string>
+    <string name="badge_unisex">Unisex</string>
+    <string name="badge_drinking_water">İçme Suyu</string>
+    <string name="badge_bidet">Taharet/Bide</string>
+
+    <string name="action_directions">Yol Tarifi</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_saved">Kayıtlı</string>
+    <string name="action_share">Paylaş</string>
+    <string name="action_osm_edit">OSM\'de Gör</string>
+    <string name="action_copy_coords">Koordinat</string>
+    <string name="action_retry">Tekrar Dene</string>
+
+    <string name="label_opening_hours">Çalışma Saatleri</string>
+    <string name="label_access">Erişim</string>
+    <string name="label_fee">Ücret</string>
+    <string name="label_operator">İşletmeci</string>
+    <string name="label_level">Kat</string>
+    <string name="label_features">Olanaklar</string>
+    <string name="label_walking_time">dk yürüme</string>
+    <string name="label_source_osm">Kaynak: OpenStreetMap</string>
+    <string name="label_offline_banner">Çevrimdışı önbellek gösteriliyor</string>
+    <string name="label_results_count">%1$d tuvalet bulundu</string>
+    <string name="label_unnamed_toilet">Halka Açık Tuvalet</string>
+
+    <string name="empty_list_title">Bu filtreye uygun tuvalet bulunamadı</string>
+    <string name="empty_list_desc">Arama yarıçapını büyütmeyi, filtreleri temizlemeyi veya başka bir şehir aramayı deneyebilirsin.</string>
+    <string name="empty_saved_title">Henüz kayıtlı tuvaletin yok</string>
+    <string name="empty_saved_desc">Seyahatlerde veya acil durumlarda çevrimdışı erişmek için sık kullandığın tuvaletleri kaydet.</string>
+
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_section_search">Arama Tercihleri</string>
+    <string name="settings_section_display">Görünüm ve Birimler</string>
+    <string name="settings_section_offline">Çevrimdışı Önbellek</string>
+    <string name="settings_section_about">Veri ve Hakkında</string>
+    <string name="settings_default_radius">Varsayılan arama yarıçapı</string>
+    <string name="settings_unit_metric">Metrik (m / km)</string>
+    <string name="settings_unit_imperial">İngiliz (ft / mi)</string>
+    <string name="settings_clear_cache">Önbelleği temizle</string>
+    <string name="settings_cache_count">Önbellekte %1$d nokta saklanıyor</string>
+    <string name="settings_cache_cleared">Önbellek temizlendi</string>
+    <string name="settings_about_osm">Canlı tuvalet verileri ve harita altlığı OpenStreetMap katkıcıları tarafından sağlanır.</string>
+    <string name="settings_quick_cities">Popüler Şehirler</string>
+    <string name="settings_theme_label">Tema</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+
+    <string name="toast_coords_copied">Koordinatlar kopyalandı</string>
+    <string name="toast_no_map_app">Harita uygulaması bulunamadı</string>
+    <string name="error_loading">Veriler alınamadı. İnternet bağlantını kontrol et veya tekrar dene.</string>
+
+    <string name="reviews_section_title">Değerlendirmeler</string>
+    <string name="review_write_button">Puanla ve Yorum Yaz</string>
+    <string name="review_edit_title">Değerlendirmeyi Düzenle</string>
+    <string name="review_new_title">Tuvaleti Değerlendir</string>
+    <string name="review_rating_label">Genel puanın</string>
+    <string name="review_cleanliness_label">Temizlik puanı</string>
+    <string name="review_name_label">Adın (isteğe bağlı)</string>
+    <string name="review_name_placeholder">Anonim</string>
+    <string name="review_comment_label">Yorumun</string>
+    <string name="review_comment_placeholder">Temizlik, koku, sabun, kağıt veya erişim hakkında deneyimini paylaş…</string>
+    <string name="review_tags_label">Hızlı etiketler</string>
+    <string name="review_submit">Değerlendirmeyi Kaydet</string>
+    <string name="review_update">Güncelle</string>
+    <string name="review_cancel">Vazgeç</string>
+    <string name="review_delete">Sil</string>
+    <string name="review_edit">Düzenle</string>
+    <string name="review_empty_title">Henüz değerlendirme yok</string>
+    <string name="review_empty_desc">İlk puanlayan ve yorum bırakan sen ol!</string>
+    <string name="review_local_notice">Değerlendirmeler bu cihazda yerel olarak saklanır.</string>
+    <string name="review_count_format">%1$d değerlendirme</string>
+    <string name="review_saved_toast">Değerlendirmen kaydedildi</string>
+    <string name="review_deleted_toast">Değerlendirme silindi</string>
+    <string name="sort_nearest">En Yakın</string>
+    <string name="sort_top_rated">En Yüksek Puan</string>
+    <string name="rating_required_error">Lütfen 1 ile 5 arasında bir puan seç.</string>
+</resources>

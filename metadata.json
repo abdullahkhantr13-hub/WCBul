@@ -1,0 +1,6 @@
+{
+  "name": "WCBul",
+  "description": "Dünya genelinde ücretsiz, engelli erişimli ve bebek bakım üniteli en yakın tuvaletleri canlı haritada bulan evrensel tuvalet bulucu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
