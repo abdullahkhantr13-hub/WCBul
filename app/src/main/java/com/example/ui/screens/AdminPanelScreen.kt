@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.ThumbDown
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -50,6 +51,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,9 +63,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.example.R
 import com.example.data.model.BulkSyncProgress
 import com.example.data.model.BundledImportProgress
 import com.example.data.model.OfflineExportState
@@ -104,6 +108,7 @@ fun AdminPanelScreen(
     var osmToken by remember { mutableStateOf("") }
     var showTokenField by remember { mutableStateOf(false) }
     var advancedToolsExpanded by remember { mutableStateOf(false) }
+    var pendingOsmUpload by remember { mutableStateOf<UserSubmission?>(null) }
 
     val visibleSubmissions = if (filterStatus == null) submissions
     else submissions.filter { it.status == filterStatus }
@@ -306,7 +311,7 @@ fun AdminPanelScreen(
                                 advancedToolsExpanded = true
                                 showTokenField = true
                             } else {
-                                onSendToOsm(sub, osmToken)
+                                pendingOsmUpload = sub
                             }
                         },
                         onCopyXml = {
@@ -330,6 +335,29 @@ fun AdminPanelScreen(
                 }
             }
         }
+    }
+
+    pendingOsmUpload?.let { target ->
+        AlertDialog(
+            onDismissRequest = { pendingOsmUpload = null },
+            title = { Text(stringResource(R.string.osm_upload_confirm_title)) },
+            text = { Text(stringResource(R.string.osm_upload_confirm_body)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        pendingOsmUpload = null
+                        onSendToOsm(target, osmToken)
+                    }
+                ) {
+                    Text(stringResource(R.string.osm_upload_confirm_action))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingOsmUpload = null }) {
+                    Text("Vazgeç")
+                }
+            }
+        )
     }
 }
 

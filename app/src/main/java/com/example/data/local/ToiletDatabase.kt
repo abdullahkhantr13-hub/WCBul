@@ -258,6 +258,9 @@ interface ToiletDao {
     @Query("SELECT * FROM cached_toilets ORDER BY osmId ASC")
     suspend fun getAllCached(): List<ToiletEntity>
 
+    @Query("SELECT * FROM cached_toilets ORDER BY osmId ASC LIMIT :limit OFFSET :offset")
+    suspend fun getCachedPage(limit: Int, offset: Int): List<ToiletEntity>
+
     @Query(
         "SELECT * FROM cached_toilets " +
             "WHERE name LIKE '%' || :query || '%' " +

@@ -10,7 +10,7 @@
     <string name="my_location">Konumum</string>
     <string name="refresh_area">Bu alanda ara</string>
     <string name="location_permission_title">Yakınındaki tuvaletleri bul</string>
-    <string name="location_permission_desc">Konum izni verdiğinde çevrendeki en yakın, ücretsiz ve erişilebilir tuvaletleri anında haritada gösteririz.</string>
+    <string name="location_permission_desc">Yalnızca uygulama açıkken yakınındaki tuvaletleri göstermek için kullanılır; arka planda takip yapılmaz.</string>
     <string name="grant_location">Konumumu Kullan</string>
     <string name="choose_city">Şehir Seç</string>
 
@@ -109,4 +109,16 @@
     <string name="sort_nearest">En Yakın</string>
     <string name="sort_top_rated">En Yüksek Puan</string>
     <string name="rating_required_error">Lütfen 1 ile 5 arasında bir puan seç.</string>
+
+    <string name="privacy_policy_title">Gizlilik Politikası</string>
+    <string name="privacy_policy_button">Gizlilik Politikasını Görüntüle</string>
+    <string name="privacy_policy_url" translatable="false">https://example.com/wcbul-privacy-policy</string>
+    <string name="privacy_policy_summary">WCBul reklam veya analitik SDK\'sı kullanmaz, hesap gerektirmez ve konumunuzu arka planda izlemez.</string>
+    <string name="privacy_policy_body">1. Konum Verileri\nKonum izni yalnızca uygulama açıkken (foreground) en yakın tuvaletleri haritada göstermek ve mesafe hesaplamak için kullanılır. Arka planda konum takibi yapılmaz.\n\n2. Harita ve Arama İstekleri\nÇevrimiçi aramalarda yalnızca baktığınız harita alanının koordinatları veya yazdığınız arama metni HTTPS üzerinden OpenStreetMap (Overpass / Nominatim) sunucularına iletilir. Bu isteklerle ad, e-posta veya cihaz kimliği gönderilmez.\n\n3. Yerel Veriler ve Kullanıcı İçeriği\nFavoriler, değerlendirmeler, yorumlar ve eklediğiniz yeni tuvalet başvuruları yalnızca bu cihazda (Room veritabanı) saklanır. Onaylanan bir başvuru yalnızca yönetici kendi OpenStreetMap OAuth2 tokenını girip onay verirse OpenStreetMap\'e herkese açık (ODbL lisansı) olarak gönderilir.\n\n4. Reklam, Analitik ve Hesap\nWCBul hesap/giriş istemez; reklam, takip veya analitik kütüphanesi içermez.\n\n5. Veri Silme\nYorumlarınızı ve başvurularınızı uygulama içinden tek tek silebilir, önbelleği Ayarlar ekranından temizleyebilir veya uygulamayı kaldırarak tüm yerel verileri kalıcı olarak silebilirsiniz.\n\n6. İletişim\nGüncel çevrimiçi gizlilik politikası bağlantısını Play Console ve kaynak kodundaki privacy_policy_url alanından yayınlayabilirsiniz.</string>
+    <string name="privacy_policy_close">Kapat</string>
+    <string name="action_report_issue">Hata Bildir</string>
+    <string name="add_toilet_local_notice">Eklediğin noktalar varsayılan olarak yalnızca bu cihazda saklanır; açıkça onaylanıp gönderilmedikçe OpenStreetMap\'e yüklenmez.</string>
+    <string name="osm_upload_confirm_title">OpenStreetMap\'e Gönderilsin mi?</string>
+    <string name="osm_upload_confirm_body">Bu tuvalet kaydının adı, konumu, olanakları ve notları OpenStreetMap üzerinde herkese açık (ODbL lisansı) olarak yayınlanacaktır. Bu işlem uygulama içinden geri alınamaz.</string>
+    <string name="osm_upload_confirm_action">Onayla ve Gönder</string>
 </resources>

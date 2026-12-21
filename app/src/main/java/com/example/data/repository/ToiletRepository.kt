@@ -686,7 +686,6 @@ class ToiletRepository(
         )
 
         var lastMsg: String? = null
-        val savedIds = toiletDao.getSavedIds().toSet()
 
         BulkImportRegions.forEachIndexed { idx, region ->
             currentCoroutineContext().ensureActive()
@@ -724,8 +723,9 @@ class ToiletRepository(
                 )
                 val centerLat = (region.south + region.north) / 2.0
                 val centerLon = (region.west + region.east) / 2.0
+                val latestSavedIds = toiletDao.getSavedIds().toSet()
                 val mapped = response.elements
-                    .mapNotNull { mapElementToToilet(it, centerLat, centerLon, savedIds) }
+                    .mapNotNull { mapElementToToilet(it, centerLat, centerLon, latestSavedIds) }
                     .distinctBy { it.osmId }
 
                 if (mapped.isNotEmpty()) {
@@ -797,7 +797,6 @@ class ToiletRepository(
         )
 
         var lastMsg: String? = null
-        val savedIds = toiletDao.getSavedIds().toSet()
 
         provinces.forEachIndexed { idx, province ->
             currentCoroutineContext().ensureActive()
@@ -833,8 +832,9 @@ class ToiletRepository(
                         )
                     }
                 )
+                val latestSavedIds = toiletDao.getSavedIds().toSet()
                 val mapped = response.elements
-                    .mapNotNull { mapElementToToilet(it, 39.0, 35.0, savedIds) }
+                    .mapNotNull { mapElementToToilet(it, 39.0, 35.0, latestSavedIds) }
                     .distinctBy { it.osmId }
 
                 if (mapped.isNotEmpty()) {
@@ -901,34 +901,43 @@ class ToiletRepository(
         val outFile = File(dir, OFFLINE_EXPORT_FILE)
         val tmpFile = File(dir, "$OFFLINE_EXPORT_FILE.tmp")
         try {
-            val allEntities = toiletDao.getAllCached()
+            var offset = 0
+            var exportedCount = 0
 
             FileOutputStream(tmpFile).use { fos ->
                 JsonWriter(OutputStreamWriter(fos, Charsets.UTF_8)).use { writer ->
                     writer.beginArray()
-                    for (entity in allEntities) {
-                        writer.beginObject()
-                        writer.name("id").value(entity.osmId)
-                        writer.name("city").value(entity.operatorName ?: "")
-                        writer.name("province").value(entity.province ?: entity.operatorName ?: "")
-                        writer.name("name").value(entity.name)
-                        writer.name("category").value(entity.category)
-                        writer.name("lat").value(entity.latitude)
-                        writer.name("lon").value(entity.longitude)
-                        writer.name("isPublic").value(entity.isPublic)
-                        writer.name("access_type").value(entity.accessType)
-                        writer.name("fee").value(
-                            when (entity.feeStatus) {
-                                FeeStatus.FREE.name -> "no"
-                                FeeStatus.PAID.name -> "yes"
-                                else -> "unknown"
-                            }
-                        )
-                        writer.name("wheelchair").value(entity.wheelchair.lowercase(Locale.ROOT))
-                        writer.name("changing_table").value(entity.changingTable)
-                        writer.name("opening_hours").value(entity.openingHours ?: "")
-                        writer.name("saved").value(entity.isSaved)
-                        writer.endObject()
+                    while (true) {
+                        currentCoroutineContext().ensureActive()
+                        val page = toiletDao.getCachedPage(IMPORT_BATCH_SIZE, offset)
+                        if (page.isEmpty()) break
+                        for (entity in page) {
+                            writer.beginObject()
+                            writer.name("id").value(entity.osmId)
+                            writer.name("city").value(entity.operatorName ?: "")
+                            writer.name("province").value(entity.province ?: entity.operatorName ?: "")
+                            writer.name("name").value(entity.name)
+                            writer.name("category").value(entity.category)
+                            writer.name("lat").value(entity.latitude)
+                            writer.name("lon").value(entity.longitude)
+                            writer.name("isPublic").value(entity.isPublic)
+                            writer.name("access_type").value(entity.accessType)
+                            writer.name("fee").value(
+                                when (entity.feeStatus) {
+                                    FeeStatus.FREE.name -> "no"
+                                    FeeStatus.PAID.name -> "yes"
+                                    else -> "unknown"
+                                }
+                            )
+                            writer.name("wheelchair").value(entity.wheelchair.lowercase(Locale.ROOT))
+                            writer.name("changing_table").value(entity.changingTable)
+                            writer.name("opening_hours").value(entity.openingHours ?: "")
+                            writer.name("saved").value(entity.isSaved)
+                            writer.endObject()
+                            exportedCount++
+                        }
+                        if (page.size < IMPORT_BATCH_SIZE) break
+                        offset += page.size
                     }
                     writer.endArray()
                 }
@@ -944,10 +953,10 @@ class ToiletRepository(
             val savedAt = System.currentTimeMillis()
             val resultState = OfflineExportState(
                 isRunning = false,
-                savedCount = allEntities.size,
+                savedCount = exportedCount,
                 fileSizeKb = sizeKb,
                 lastSavedAt = savedAt,
-                statusMessage = "✓ ${allEntities.size} nokta ($sizeKb KB) çevrimdışı olarak kaydedildi."
+                statusMessage = "✓ $exportedCount nokta ($sizeKb KB) çevrimdışı olarak kaydedildi."
             )
             onProgress(resultState)
             Result.success(resultState)

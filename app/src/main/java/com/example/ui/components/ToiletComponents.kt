@@ -46,7 +46,7 @@ import androidx.compose.material.icons.rounded.Wc
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ElevatedFilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -367,17 +367,43 @@ fun ToiletCard(
 }
 
 @Composable
+private fun mapOverlayChipColors(
+    selectedContainerColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    selectedContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer
+) = FilterChipDefaults.elevatedFilterChipColors(
+    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.95f),
+    labelColor = MaterialTheme.colorScheme.onSurface,
+    iconColor = MaterialTheme.colorScheme.onSurface,
+    selectedContainerColor = selectedContainerColor,
+    selectedLabelColor = selectedContentColor,
+    selectedLeadingIconColor = selectedContentColor
+)
+
+@Composable
+private fun mapOverlayChipElevation(isSelected: Boolean) =
+    FilterChipDefaults.elevatedFilterChipElevation(
+        elevation = if (isSelected) 4.dp else 3.dp,
+        pressedElevation = 5.dp,
+        focusedElevation = 4.dp,
+        hoveredElevation = 4.dp
+    )
+
+@Composable
+private fun mapOverlayChipBorder(isSelected: Boolean): BorderStroke? =
+    if (isSelected) null
+    else BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+
+@Composable
 fun AccessScopeChipRow(
     selectedScope: AccessScope,
     onSelectScope: (AccessScope) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isDark = isSystemInDarkTheme()
     Row(
         modifier = modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -389,27 +415,35 @@ fun AccessScopeChipRow(
         options.forEach { (scope, label) ->
             val isSelected = selectedScope == scope
             val colors = when (scope) {
-                AccessScope.PUBLIC_ONLY -> FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = if (isDark) EmeraldDarkFreeContainer else EmeraldFreeContainer,
-                    selectedLabelColor = if (isDark) EmeraldDarkFree else EmeraldOnFreeContainer,
-                    selectedLeadingIconColor = if (isDark) EmeraldDarkFree else EmeraldFree
+                AccessScope.PUBLIC_ONLY -> mapOverlayChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    selectedContentColor = MaterialTheme.colorScheme.onTertiaryContainer
                 )
-                AccessScope.PRIVATE_OR_CUSTOMERS -> FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = if (isDark) Color(0xFF4A2538) else Color(0xFFF6E4EE),
-                    selectedLabelColor = if (isDark) Color(0xFFF3BDD8) else Color(0xFF7B3E5E),
-                    selectedLeadingIconColor = if (isDark) Color(0xFFF3BDD8) else Color(0xFF7B3E5E)
+                AccessScope.PRIVATE_OR_CUSTOMERS -> mapOverlayChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    selectedContentColor = MaterialTheme.colorScheme.onSecondaryContainer
                 )
-                AccessScope.ALL -> FilterChipDefaults.filterChipColors()
+                AccessScope.ALL -> mapOverlayChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
             }
             val icon = when (scope) {
                 AccessScope.ALL -> null
                 AccessScope.PUBLIC_ONLY -> Icons.Rounded.Public
                 AccessScope.PRIVATE_OR_CUSTOMERS -> Icons.Rounded.Lock
             }
-            FilterChip(
+            ElevatedFilterChip(
                 selected = isSelected,
                 onClick = { onSelectScope(scope) },
-                label = { Text(label) },
+                label = {
+                    Text(
+                        text = label,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
                 leadingIcon = icon?.let {
                     {
                         Icon(
@@ -421,6 +455,8 @@ fun AccessScopeChipRow(
                 },
                 shape = CircleShape,
                 colors = colors,
+                elevation = mapOverlayChipElevation(isSelected),
+                border = mapOverlayChipBorder(isSelected),
                 modifier = Modifier.testTag("access_scope_${scope.name}")
             )
         }
@@ -438,16 +474,27 @@ fun FilterChipRow(
     onOpenFullFilters: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val defaultChipColors = mapOverlayChipColors()
+    val freeChipColors = mapOverlayChipColors(
+        selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+        selectedContentColor = MaterialTheme.colorScheme.onTertiaryContainer
+    )
+    val accessibleChipColors = mapOverlayChipColors(
+        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+    )
+    val filtersActive = filters.activeChipCount > 0
+
     Row(
         modifier = modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        FilterChip(
-            selected = filters.activeChipCount > 0,
+        ElevatedFilterChip(
+            selected = filtersActive,
             onClick = onOpenFullFilters,
             label = {
                 val radiusLabel = if (filters.radiusMeters >= 1000) {
@@ -456,8 +503,10 @@ fun FilterChipRow(
                     "${filters.radiusMeters} m"
                 }
                 Text(
-                    if (filters.activeChipCount > 0) "$radiusLabel · ${filters.activeChipCount}"
-                    else radiusLabel
+                    text = if (filtersActive) "$radiusLabel · ${filters.activeChipCount}" else radiusLabel,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
             },
             leadingIcon = {
@@ -468,13 +517,23 @@ fun FilterChipRow(
                 )
             },
             shape = CircleShape,
+            colors = defaultChipColors,
+            elevation = mapOverlayChipElevation(filtersActive),
+            border = mapOverlayChipBorder(filtersActive),
             modifier = Modifier.testTag("open_filters_chip")
         )
 
-        FilterChip(
+        ElevatedFilterChip(
             selected = filters.freeOnly,
             onClick = onToggleFree,
-            label = { Text(stringResource(R.string.filter_free)) },
+            label = {
+                Text(
+                    text = stringResource(R.string.filter_free),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Rounded.CheckCircle,
@@ -483,18 +542,23 @@ fun FilterChipRow(
                 )
             },
             shape = CircleShape,
-            colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = EmeraldFreeContainer,
-                selectedLabelColor = EmeraldOnFreeContainer,
-                selectedLeadingIconColor = EmeraldFree
-            ),
+            colors = freeChipColors,
+            elevation = mapOverlayChipElevation(filters.freeOnly),
+            border = mapOverlayChipBorder(filters.freeOnly),
             modifier = Modifier.testTag("filter_free_chip")
         )
 
-        FilterChip(
+        ElevatedFilterChip(
             selected = filters.accessibleOnly,
             onClick = onToggleAccessible,
-            label = { Text(stringResource(R.string.filter_accessible)) },
+            label = {
+                Text(
+                    text = stringResource(R.string.filter_accessible),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Rounded.Accessible,
@@ -503,18 +567,23 @@ fun FilterChipRow(
                 )
             },
             shape = CircleShape,
-            colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = AccessibleBlueContainer,
-                selectedLabelColor = AccessibleOnBlueContainer,
-                selectedLeadingIconColor = AccessibleBlue
-            ),
+            colors = accessibleChipColors,
+            elevation = mapOverlayChipElevation(filters.accessibleOnly),
+            border = mapOverlayChipBorder(filters.accessibleOnly),
             modifier = Modifier.testTag("filter_accessible_chip")
         )
 
-        FilterChip(
+        ElevatedFilterChip(
             selected = filters.babyChangeOnly,
             onClick = onToggleBabyChange,
-            label = { Text(stringResource(R.string.filter_baby_change)) },
+            label = {
+                Text(
+                    text = stringResource(R.string.filter_baby_change),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Rounded.BabyChangingStation,
@@ -523,13 +592,23 @@ fun FilterChipRow(
                 )
             },
             shape = CircleShape,
+            colors = defaultChipColors,
+            elevation = mapOverlayChipElevation(filters.babyChangeOnly),
+            border = mapOverlayChipBorder(filters.babyChangeOnly),
             modifier = Modifier.testTag("filter_baby_chip")
         )
 
-        FilterChip(
+        ElevatedFilterChip(
             selected = filters.open247Only,
             onClick = onToggleOpen247,
-            label = { Text(stringResource(R.string.filter_open_247)) },
+            label = {
+                Text(
+                    text = stringResource(R.string.filter_open_247),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Rounded.Schedule,
@@ -538,13 +617,23 @@ fun FilterChipRow(
                 )
             },
             shape = CircleShape,
+            colors = defaultChipColors,
+            elevation = mapOverlayChipElevation(filters.open247Only),
+            border = mapOverlayChipBorder(filters.open247Only),
             modifier = Modifier.testTag("filter_247_chip")
         )
 
-        FilterChip(
+        ElevatedFilterChip(
             selected = filters.bidetOnly,
             onClick = onToggleBidet,
-            label = { Text(stringResource(R.string.filter_bidet)) },
+            label = {
+                Text(
+                    text = stringResource(R.string.filter_bidet),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Rounded.WaterDrop,
@@ -553,6 +642,9 @@ fun FilterChipRow(
                 )
             },
             shape = CircleShape,
+            colors = defaultChipColors,
+            elevation = mapOverlayChipElevation(filters.bidetOnly),
+            border = mapOverlayChipBorder(filters.bidetOnly),
             modifier = Modifier.testTag("filter_bidet_chip")
         )
     }
@@ -642,6 +734,19 @@ object ToiletIntentHelper {
 
     fun openOsmPage(context: Context, place: ToiletPlace) {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(place.osmUrl))
+        try {
+            context.startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(
+                context,
+                context.getString(R.string.toast_no_map_app),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    fun openOsmNote(context: Context, place: ToiletPlace) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(place.osmNoteUrl))
         try {
             context.startActivity(intent)
         } catch (_: Exception) {

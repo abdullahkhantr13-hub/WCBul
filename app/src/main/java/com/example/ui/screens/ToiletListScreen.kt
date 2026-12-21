@@ -164,7 +164,14 @@ fun ToiletListScreen(
                 FilterChip(
                     selected = state.filters.categoryFilter == cat,
                     onClick = { onSelectCategory(cat) },
-                    label = { Text(label) },
+                    label = {
+                        Text(
+                            text = label,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
                     modifier = Modifier.testTag("cat_chip_${cat?.name ?: "ALL"}")
                 )
             }

@@ -102,6 +102,9 @@ data class ToiletPlace(
             "https://www.openstreetmap.org/$osmType/${osmId.substringAfter("_")}"
         }
 
+    val osmNoteUrl: String
+        get() = "https://www.openstreetmap.org/note/new#map=18/$latitude/$longitude&layers=N"
+
     val walkingMinutes: Int
         get() = (distanceMeters / 80.0).roundToInt().coerceAtLeast(1)
 
