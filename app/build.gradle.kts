@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.wcbul.krtpmx"
     minSdk = 24
     targetSdk = 37
-    versionCode = 554
-    versionName = "554.0"
+    versionCode = 556
+    versionName = "556.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -45,6 +45,7 @@ android {
       isCrunchPngs = false
       isMinifyEnabled = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+      ndk { debugSymbolLevel = "SYMBOL_TABLE" }
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("release")
